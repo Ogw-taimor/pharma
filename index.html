@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pharmacology 2 – Question Bank</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:wght@500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --border: #e4e7ec;
+    --text-primary: #1a1d23;
+    --text-secondary: #6b7280;
+    --text-muted: #9ca3af;
+    --accent: #4f6ef2;
+    --accent-light: #eef1fd;
+    --correct: #16a34a;
+    --correct-bg: #f0fdf4;
+    --correct-border: #bbf7d0;
+    --wrong: #dc2626;
+    --wrong-bg: #fef2f2;
+    --wrong-border: #fecaca;
+    --reveal-bg: #fffbeb;
+    --reveal-border: #fde68a;
+    --reveal-text: #92400e;
+    --section-header: #374151;
+    --matching-bg: #f9fafb;
+    --matching-border: #d1d5db;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding: 2.5rem 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  header h1 {
+    font-family: 'Lora', serif;
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+  header p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+
+  /* SCORE BAR */
+  #score-bar {
+    position: sticky;
+    top: 1rem;
+    z-index: 100;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.85rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .score-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+  .score-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-correct { background: var(--correct); }
+  .dot-wrong { background: var(--wrong); }
+  .score-item span:last-child { font-weight: 600; }
+  #progress-wrap { flex: 1; height: 4px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  #progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Lora', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--section-header);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 2.5rem 0 1.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--border);
+  }
+
+  /* QUESTION CARD */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s;
+  }
+  .q-card.answered { border-color: var(--border); }
+
+  .q-header {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    align-items: flex-start;
+  }
+  .q-num {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    background: var(--accent-light);
+    color: var(--accent);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-top: 1px;
+  }
+  .q-text {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    flex: 1;
+  }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-size: 0.9rem;
+    background: transparent;
+    text-align: left;
+    width: 100%;
+    color: var(--text-primary);
+    font-family: inherit;
+  }
+  .option:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .option-key {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: all 0.18s;
+    margin-top: 1px;
+  }
+  .option:hover:not(:disabled) .option-key {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .option-text { flex: 1; line-height: 1.45; }
+
+  /* States */
+  .option.correct {
+    border-color: var(--correct-border);
+    background: var(--correct-bg);
+    cursor: default;
+  }
+  .option.correct .option-key {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #fff;
+  }
+  .option.wrong {
+    border-color: var(--wrong-border);
+    background: var(--wrong-bg);
+    cursor: default;
+  }
+  .option.wrong .option-key {
+    background: var(--wrong);
+    border-color: var(--wrong);
+    color: #fff;
+  }
+  .option.reveal {
+    border-color: var(--reveal-border);
+    background: var(--reveal-bg);
+    cursor: default;
+  }
+  .option.reveal .option-key {
+    background: #f59e0b;
+    border-color: #f59e0b;
+    color: #fff;
+  }
+  .option:disabled { cursor: default; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 0.75rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 7px;
+    font-size: 0.83rem;
+    font-weight: 500;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct-msg { background: var(--correct-bg); color: var(--correct); }
+  .feedback.wrong-msg { background: var(--wrong-bg); color: var(--wrong); }
+
+  /* MATCHING SECTION */
+  .matching-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .matching-intro {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+  .matching-intro strong { color: var(--text-primary); }
+
+  .match-row {
+    display: grid;
+    grid-template-columns: 1fr auto 160px;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--bg);
+  }
+  .match-row:last-child { border-bottom: none; }
+  .match-num {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .match-statement {
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    line-height: 1.4;
+  }
+  .match-num-col { display: flex; gap: 0.5rem; align-items: baseline; }
+  .match-select {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: inherit;
+    color: var(--text-primary);
+    background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 0.6rem center;
+    padding-right: 2rem;
+    cursor: pointer;
+    transition: border-color 0.18s;
+    width: 160px;
+  }
+  .match-select:hover, .match-select:focus { border-color: var(--accent); outline: none; }
+  .match-select.correct-sel { border-color: var(--correct); background-color: var(--correct-bg); }
+  .match-select.wrong-sel { border-color: var(--wrong); background-color: var(--wrong-bg); }
+
+  .check-matching-btn {
+    margin-top: 1rem;
+    padding: 0.6rem 1.25rem;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.18s;
+  }
+  .check-matching-btn:hover { background: #3b5ce0; }
+  .check-matching-btn:disabled { background: var(--text-muted); cursor: default; }
+
+  /* TRUE/FALSE */
+  .tf-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--bg);
+  }
+  .tf-row:last-child { border-bottom: none; }
+  .tf-num {
+    flex-shrink: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    min-width: 24px;
+    padding-top: 2px;
+  }
+  .tf-content { flex: 1; }
+  .tf-statement { font-size: 0.9rem; margin-bottom: 0.5rem; line-height: 1.45; }
+  .tf-btns { display: flex; gap: 0.5rem; }
+  .tf-btn {
+    padding: 0.4rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text-secondary);
+    transition: all 0.18s;
+  }
+  .tf-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+  .tf-btn.tf-correct { background: var(--correct-bg); border-color: var(--correct-border); color: var(--correct); cursor: default; }
+  .tf-btn.tf-wrong { background: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong); cursor: default; }
+  .tf-btn.tf-reveal { background: var(--reveal-bg); border-color: var(--reveal-border); color: var(--reveal-text); cursor: default; }
+  .tf-btn:disabled { cursor: default; }
+  .tf-feedback { font-size: 0.8rem; margin-top: 0.35rem; }
+
+  /* RESET */
+  .reset-btn {
+    display: block;
+    margin: 3rem auto 1rem;
+    padding: 0.75rem 2rem;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  @media (max-width: 540px) {
+    header h1 { font-size: 1.35rem; }
+    .match-row { grid-template-columns: 1fr; gap: 0.4rem; }
+    .match-select { width: 100%; }
+    #score-bar { flex-wrap: wrap; gap: 0.75rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>Pharmacology 2 – Question Bank</h1>
+  <p>Choose the correct answer for each question. Immediate feedback provided.</p>
+</header>
+
+<div id="score-bar">
+  <div class="score-item">
+    <div class="score-dot dot-correct"></div>
+    <span>Correct:</span><span id="sc-correct">0</span>
+  </div>
+  <div class="score-item">
+    <div class="score-dot dot-wrong"></div>
+    <span>Wrong:</span><span id="sc-wrong">0</span>
+  </div>
+  <div id="progress-wrap"><div id="progress-fill"></div></div>
+  <div class="score-item"><span id="sc-total">0 / 49</span></div>
+</div>
+
+<!-- ===== PART I: MCQ ===== -->
+<div class="section-title">Part I – Choose the Correct Answer</div>
+
+<div id="mcq-container"></div>
+
+<!-- ===== MATCHING: ANTIDIABETIC ===== -->
+<div class="section-title">Matching – Antidiabetic Drugs</div>
+<div class="matching-card" id="match-antidiabetic">
+  <div class="matching-intro">
+    Match each statement with its corresponding drug:<br>
+    <strong>a) Exenatide &nbsp; b) NPH &nbsp; c) Vildagliptin &nbsp; d) Empagliflozin &nbsp; e) Metformin &nbsp; f) Lispro</strong>
+  </div>
+  <div id="match-anti-rows"></div>
+  <button class="check-matching-btn" onclick="checkMatching('antidiabetic')">Check Answers</button>
+</div>
+
+<!-- ===== MATCHING: OPIOID SET 1 ===== -->
+<div class="section-title">Matching – Opioid Analgesics (Set 1)</div>
+<div class="matching-card" id="match-opioid1">
+  <div class="matching-intro">
+    Match each drug with its corresponding sentence:<br>
+    <strong>A) Tramadol &nbsp; B) Naltrexone &nbsp; C) Naloxone &nbsp; D) Morphine &nbsp; E) Methadone &nbsp; F) Meperidine &nbsp; G) Fentanyl</strong>
+  </div>
+  <div id="match-opioid1-rows"></div>
+  <button class="check-matching-btn" onclick="checkMatching('opioid1')">Check Answers</button>
+</div>
+
+<!-- ===== MATCHING: OPIOID SET 2 ===== -->
+<div class="section-title">Matching – Opioid Analgesics (Set 2)</div>
+<div class="matching-card" id="match-opioid2">
+  <div class="matching-intro">
+    Match each opioid with its corresponding sentence:<br>
+    <strong>A) Clonidine &nbsp; B) Glefadiine &nbsp; C) Fentanyl &nbsp; D) Meperidine &nbsp; E) Morphine &nbsp; F) Naloxone &nbsp; G) Naltrexone</strong>
+  </div>
+  <div id="match-opioid2-rows"></div>
+  <button class="check-matching-btn" onclick="checkMatching('opioid2')">Check Answers</button>
+</div>
+
+<!-- ===== PART II: TRUE/FALSE ===== -->
+<div class="section-title">Part II – True or False</div>
+<div class="matching-card">
+  <div id="tf-container"></div>
+</div>
+
+<button class="reset-btn" onclick="resetAll()">↺ Reset All Answers</button>
+
+</div><!-- /container -->
+
+<script>
+// ===== DATA =====
+
+const MCQ = [
+  { q: "1. Which one of the following drugs is better avoided in children?", opts: ["A. Ketorolac","B. Ibuprofen","C. Diclofenac","D. Aspirin"], ans: 3 },
+  { q: "2. On a visit to your clinic, Mr. Mohab asked you for an analgesic. On prescribing a NSAID, he told you that he has renal impairment. Which analgesic will you recommend?", opts: ["A. Celecoxib","B. Diclofenac","C. Ketorolac","D. Piroxicam"], ans: 0 },
+  { q: "3. Which of the following analgesic agents has a high risk in a 76-year-old patient with a history of cardiovascular diseases?", opts: ["A. Paracetamol","B. Ketorolac","C. Ibuprofen","D. Aspirin"], ans: 1 },
+  { q: "4. Which of the following is FALSE concerning selective COX-2 inhibitors?", opts: ["A. Are associated with low risk of gastric ulceration","B. Have an anti-inflammatory action","C. Nephrotoxicity is a common adverse effect","D. Show analgesic action"], ans: 2 },
+  { q: "5. Which of the following statements about diclofenac is INCORRECT?", opts: ["A. It is mainly used today as a cardiovascular drug","B. It is effective in joint pain","C. It is effective in dental pain","D. It inhibits COX enzyme"], ans: 0 },
+  { q: "6. Which one of the following statements regarding paracetamol is TRUE?", opts: ["A. The maximum recommended daily dose in adults is 15 gm","B. Exhibits strong anti-inflammatory activity","C. It is safely used in peptic ulceration","D. All the above"], ans: 2 },
+  { q: "7. Concerning paracetamol, all are true EXCEPT:", opts: ["A. It is preferred to aspirin in peptic ulcer","B. Acute paracetamol poisoning causes hepatic damage","C. It is preferred to diclofenac in peptic ulceration","D. It is contraindicated in pregnancy"], ans: 3 },
+  { q: "8. All the following medications should not be used routinely in pregnant patients EXCEPT the following analgesic:", opts: ["A. Indomethacin","B. Paracetamol","C. Morphine","D. Aspirin"], ans: 1 },
+  { q: "9. Which of the following eicosanoids is generated through the lipoxygenase pathway?", opts: ["A. Prostaglandin E2","B. Leukotriene C4","C. Thromboxane A2","D. Prostacyclin"], ans: 1 },
+  { q: "10. Regarding COX enzymes, which one (all) of the following statements is (are) true?", opts: ["A. Ibuprofen blocks COX-1 and COX-2","B. Diclofenac blocks COX-2 only","C. Aspirin blocks COX-1 not COX-2","D. All of above"], ans: 0 },
+  { q: "11. A very common side effect of ketorolac on prolonged use is:", opts: ["A. Liver damage","B. Muscle damage","C. Renal damage","D. Anemia"], ans: 2 },
+  { q: "12. A patient who has been taking glucocorticoids (6 tablets/day) over the past 3 months. The physician decided that there is no need to continue use of corticosteroids. He decided to do one of the following:", opts: ["A. Stop corticosteroids immediately to avoid diabetes mellitus","B. Stop corticosteroids the next day to avoid hypertension","C. Stop corticosteroids over 3 weeks to avoid adrenocortical insufficiency","D. Continue corticosteroids in a smaller dose for another 3 months"], ans: 2 },
+  { q: "13. Which is the result of corticosteroid deficiency?", opts: ["A. Na+ retention","B. Hypokalemia","C. Hypotension","D. Extracellular fluid reduction"], ans: 2 },
+  { q: "14. A patient with type I diabetes was prescribed a dexamethasone. Which will the physician do in the treatment plan?", opts: ["A. A decrease in the amount of insulin needed","B. No change in the amount of insulin needed","C. An increase in the need for carbohydrates","D. An increase in the insulin needed"], ans: 3 },
+  { q: "15. Oral prednisone will be used in one of the following conditions:", opts: ["A. Allergic rhinitis","B. Cerebral edema","C. Hypertension","D. Headache"], ans: 0 },
+  { q: "16. A 22-year-old female carrying a preterm pregnancy (33 weeks) is in labor. Which of the following drugs can be given to the mother to promote fetal lung maturity?", opts: ["A. Fludrocortisone","B. Dexamethasone","C. Metyrapone","D. Spironolactone"], ans: 1 },
+  { q: "17. Which of the following is the pharmacologic effect of dexamethasone?", opts: ["A. Increased muscle mass","B. Hyperglycemia","C. Improved wound healing","D. Increased excretion of salt and water"], ans: 1 },
+  { q: "18. A 34-year-old woman with ulcerative colitis has required long-term treatment with prednisone. Which of the following is a toxic effect associated with long-term treatment?", opts: ["A. A lupus-like syndrome","B. Adrenal gland neoplasms","C. Hepatotoxicity","D. Osteoporosis"], ans: 3 },
+  { q: "19. A patient presented with pain and stiffness in temporomandibular joint. A blood test confirms rheumatoid arthritis. You advise a short course of steroids. Which one of the following is the most potent anti-inflammatory steroid without salt and water retention?", opts: ["A. Cortisone","B. Betamethasone","C. Hydrocortisone","D. Prednisone"], ans: 1 },
+  { q: "20. Which of the following glucocorticoids is a short-acting drug?", opts: ["A. Prednisolone","B. Dexamethasone","C. Triamcinolone","D. Hydrocortisone"], ans: 3 },
+  { q: "21. Corticosteroids are contraindicated in:", opts: ["A. Acute lymphocytic leukemia","B. Addison's disease","C. Asthma","D. Peptic ulcer"], ans: 3 },
+  { q: "22. One of the following refers to the correct order of different insulin preparations from shorter to longer duration of action:", opts: ["A. Regular, soluble, Glargine","B. Regular, NPH, Glargine","C. NPH, Regular, Glargine","D. Glargine, NPH, Regular"], ans: 1 },
+  { q: "23. A 13-year-old boy is brought to the hospital complaining of dizziness, polyuria, polydipsia and loss of weight. Glycated Hb (HbA1C) was 8. One of the following is correct:", opts: ["A. The physician should prescribe insulin for this boy","B. The physician should prescribe metformin for this boy","C. This is a case of Non-insulin dependent diabetes mellitus","D. This is a case of type 2 diabetes mellitus"], ans: 0 },
+  { q: "24. A 24-year-old woman with type 1 diabetes wishes to try tight control of her diabetes to improve her long-term prognosis. Which of the following regimens is most appropriate?", opts: ["A. Use of rapidly acting insulin once at morning","B. Use of premixed insulin (regular + NPH)","C. Use of NPH alone at night","D. Use of insulin glulysine alone"], ans: 1 },
+  { q: "25. Which one of the following drugs reduces appetite?", opts: ["A. Metformin","B. Glipizide","C. Canagliflozin","D. All of the above"], ans: 0 },
+  { q: "26. Which of the following drugs is most likely to cause hypoglycemia when used as monotherapy in the treatment of type 2 diabetes?", opts: ["A. Canagliflozin","B. Dapagliflozin","C. Glibenclamide","D. Metformin"], ans: 2 },
+  { q: "27. ………………………… is common in peritonitis", opts: ["A. Cardiogenic","B. Obstructive","C. Distributive","D. Hypovolemic"], ans: 3 },
+  { q: "28. Acute hypersensitivity reaction in response to allergic substance is called ………………… shock", opts: ["A. Cardiogenic","B. Obstructive","C. Distributive","D. Hypovolemic"], ans: 2 },
+  { q: "29. The life-threatening drug for the previous case (anaphylactic shock) is:", opts: ["A. Dopamine","B. Prazosin","C. Adrenaline","D. Hydrocortisone"], ans: 2 },
+  { q: "30. ……………………… is caused by widespread vasodilation of systemic circulation", opts: ["A. Anaphylactic","B. Neurogenic","C. Septic","D. All of the above"], ans: 3 },
+  { q: "31. Neurogenic shock is mainly caused due to:", opts: ["A. Severe allergic reaction","B. Loss of sympathetic tone","C. Septicemia","D. None of the above"], ans: 1 },
+  { q: "32. Untreated tension pneumothorax may lead to:", opts: ["A. Cardiogenic","B. Obstructive","C. Distributive","D. Hypovolemic"], ans: 1 },
+  { q: "33. When dental infection occurs around a partially erupted tooth it is called ………………… infection", opts: ["A. Periodontal","B. Gingival","C. Pericoronal","D. Periapical"], ans: 2 },
+  { q: "34. The most common side effect of antibiotics is:", opts: ["A. Cardiac depression","B. Hypersensitivity","C. Dry cough","D. Pulmonary embolism"], ans: 1 },
+  { q: "35. Pseudomembranous colitis is more common with:", opts: ["A. Amoxicillin","B. Clindamycin","C. Metronidazole","D. All of the above"], ans: 1 },
+  { q: "36. ……………………… is relatively safe for pregnancy", opts: ["A. Ceftriaxone","B. Doxycycline","C. Fluoroquinolones","D. Chloramphenicol"], ans: 0 },
+];
+
+const MATCHING = {
+  antidiabetic: {
+    items: [
+      { num: 37, statement: "It may induce metallic taste", answer: "e" },
+      { num: 38, statement: "It is one of the SGLT-2 inhibitors", answer: "d" },
+      { num: 39, statement: "It is one of the rapidly acting insulins", answer: "f" },
+      { num: 40, statement: "It is one of the GLP-1 analogues", answer: "a" },
+      { num: 41, statement: "It is one of the DPP-4 inhibitors", answer: "c" },
+    ],
+    options: ["a","b","c","d","e","f"],
+    labels: { a:"Exenatide", b:"NPH", c:"Vildagliptin", d:"Empagliflozin", e:"Metformin", f:"Lispro" }
+  },
+  opioid1: {
+    items: [
+      { num: 42, statement: "Has less withdrawal manifestations than morphine when stopped", answer: "E" },
+      { num: 43, statement: "It inhibits NE & 5-HT reuptake in CNS", answer: "A" },
+      { num: 44, statement: "Less analgesic than morphine and has atropine-like actions", answer: "F" },
+      { num: 45, statement: "Used in ex-abusers", answer: "B" },
+    ],
+    options: ["A","B","C","D","E","F","G"],
+    labels: { A:"Tramadol", B:"Naltrexone", C:"Naloxone", D:"Morphine", E:"Methadone", F:"Meperidine", G:"Fentanyl" }
+  },
+  opioid2: {
+    items: [
+      { num: 46, statement: "Used to control withdrawal manifestations of opioids", answer: "D" },
+      { num: 47, statement: "Used in severe pain with less depression of respiratory center than morphine", answer: "F" },
+      { num: 48, statement: "Used in neonatal asphyxia", answer: "F" },
+      { num: 49, statement: "Used in cancer pain as transdermal patches", answer: "C" },
+    ],
+    options: ["A","B","C","D","E","F","G"],
+    labels: { A:"Clonidine", B:"Glefadiine", C:"Fentanyl", D:"Meperidine", E:"Morphine", F:"Naloxone", G:"Naltrexone" }
+  }
+};
+
+const TF = [
+  { num: 1, statement: "Diclofenac is safely used in patients with cardiac diseases", answer: false }
+];
+
+// ===== STATE =====
+let correctCount = 0;
+let wrongCount = 0;
+const answeredMCQ = new Set();
+const answeredTF = new Set();
+const checkedMatching = new Set();
+const TOTAL = MCQ.length + 1; // MCQ + 1 TF (matching not counted in score bar)
+
+// ===== RENDER MCQ =====
+function renderMCQ() {
+  const container = document.getElementById('mcq-container');
+  container.innerHTML = '';
+  MCQ.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `q-${idx}`;
+
+    const optKeys = ['A','B','C','D'];
+    const optsHTML = item.opts.map((opt, oi) => {
+      const text = opt.replace(/^[A-D]\.\s*/, '');
+      return `<button class="option" onclick="selectMCQ(${idx}, ${oi})" id="q${idx}-opt${oi}">
+        <span class="option-key">${optKeys[oi]}</span>
+        <span class="option-text">${text}</span>
+      </button>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="q-header">
+        <div class="q-num">${idx+1}</div>
+        <div class="q-text">${item.q}</div>
+      </div>
+      <div class="options">${optsHTML}</div>
+      <div class="feedback" id="q${idx}-fb"></div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function selectMCQ(qIdx, optIdx) {
+  if (answeredMCQ.has(qIdx)) return;
+  answeredMCQ.add(qIdx);
+  const item = MCQ[qIdx];
+
+  // Disable all options
+  for (let i = 0; i < item.opts.length; i++) {
+    const btn = document.getElementById(`q${qIdx}-opt${i}`);
+    btn.disabled = true;
+  }
+
+  const chosen = document.getElementById(`q${qIdx}-opt${optIdx}`);
+  const fb = document.getElementById(`q${qIdx}-fb`);
+
+  if (optIdx === item.ans) {
+    chosen.classList.add('correct');
+    fb.textContent = '✓ Correct!';
+    fb.className = 'feedback show correct-msg';
+    correctCount++;
+  } else {
+    chosen.classList.add('wrong');
+    const correctBtn = document.getElementById(`q${qIdx}-opt${item.ans}`);
+    correctBtn.classList.add('reveal');
+    const correctText = item.opts[item.ans].replace(/^[A-D]\.\s*/, '');
+    fb.textContent = `✗ Wrong. Correct answer: ${['A','B','C','D'][item.ans]}. ${correctText}`;
+    fb.className = 'feedback show wrong-msg';
+    wrongCount++;
+  }
+  updateScore();
+}
+
+// ===== RENDER MATCHING =====
+function renderMatching(key, containerId) {
+  const data = MATCHING[key];
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+
+  data.items.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'match-row';
+
+    const optionsHTML = `<option value="">— select —</option>` +
+      data.options.map(o => `<option value="${o}">${o}) ${data.labels[o]}</option>`).join('');
+
+    row.innerHTML = `
+      <div class="match-num-col">
+        <span class="match-num">${item.num}.</span>
+        <span class="match-statement">${item.statement}</span>
+      </div>
+      <div></div>
+      <select class="match-select" id="match-${key}-${i}">${optionsHTML}</select>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function checkMatching(key) {
+  if (checkedMatching.has(key)) return;
+  checkedMatching.add(key);
+  const data = MATCHING[key];
+  const btn = document.querySelector(`#match-${key} .check-matching-btn`) ||
+              document.querySelector(`[onclick="checkMatching('${key}')"]`);
+  if (btn) btn.disabled = true;
+
+  data.items.forEach((item, i) => {
+    const sel = document.getElementById(`match-${key}-${i}`);
+    sel.disabled = true;
+    const chosen = sel.value;
+    if (chosen.toLowerCase() === item.answer.toLowerCase()) {
+      sel.classList.add('correct-sel');
+    } else {
+      sel.classList.add('wrong-sel');
+      // Show correct answer
+      sel.title = `Correct: ${item.answer}) ${data.labels[item.answer]}`;
+      // Add a small note
+      const parent = sel.parentElement.parentElement;
+      const note = document.createElement('div');
+      note.style.cssText = 'font-size:0.78rem;color:#dc2626;margin-top:0.2rem;grid-column:1/-1;padding-left:2.5rem;';
+      note.textContent = `Correct: ${item.answer}) ${data.labels[item.answer]}`;
+      // insert after row
+      sel.insertAdjacentElement('afterend', note);
+    }
+  });
+}
+
+// ===== RENDER TRUE/FALSE =====
+function renderTF() {
+  const container = document.getElementById('tf-container');
+  container.innerHTML = '';
+  TF.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'tf-row';
+    row.innerHTML = `
+      <div class="tf-num">${item.num}.</div>
+      <div class="tf-content">
+        <div class="tf-statement">${item.statement}</div>
+        <div class="tf-btns">
+          <button class="tf-btn" id="tf${idx}-true" onclick="selectTF(${idx}, true)">True</button>
+          <button class="tf-btn" id="tf${idx}-false" onclick="selectTF(${idx}, false)">False</button>
+        </div>
+        <div class="tf-feedback" id="tf${idx}-fb"></div>
+      </div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function selectTF(idx, chosen) {
+  if (answeredTF.has(idx)) return;
+  answeredTF.add(idx);
+  const item = TF[idx];
+  const trueBtn = document.getElementById(`tf${idx}-true`);
+  const falseBtn = document.getElementById(`tf${idx}-false`);
+  const fb = document.getElementById(`tf${idx}-fb`);
+  trueBtn.disabled = true;
+  falseBtn.disabled = true;
+
+  const chosenBtn = chosen ? trueBtn : falseBtn;
+  const isCorrect = chosen === item.answer;
+
+  if (isCorrect) {
+    chosenBtn.classList.add('tf-correct');
+    fb.textContent = '✓ Correct!';
+    fb.style.color = '#16a34a';
+    correctCount++;
+  } else {
+    chosenBtn.classList.add('tf-wrong');
+    const correctBtn = item.answer ? trueBtn : falseBtn;
+    correctBtn.classList.add('tf-reveal');
+    fb.textContent = `✗ Wrong. Correct answer: ${item.answer ? 'True' : 'False'}`;
+    fb.style.color = '#dc2626';
+    wrongCount++;
+  }
+  updateScore();
+}
+
+// ===== SCORE =====
+function updateScore() {
+  const answered = answeredMCQ.size + answeredTF.size;
+  document.getElementById('sc-correct').textContent = correctCount;
+  document.getElementById('sc-wrong').textContent = wrongCount;
+  document.getElementById('sc-total').textContent = `${answered} / ${TOTAL}`;
+  document.getElementById('progress-fill').style.width = `${(answered / TOTAL) * 100}%`;
+}
+
+// ===== RESET =====
+function resetAll() {
+  correctCount = 0;
+  wrongCount = 0;
+  answeredMCQ.clear();
+  answeredTF.clear();
+  checkedMatching.clear();
+  updateScore();
+  renderMCQ();
+  renderMatching('antidiabetic', 'match-anti-rows');
+  renderMatching('opioid1', 'match-opioid1-rows');
+  renderMatching('opioid2', 'match-opioid2-rows');
+  renderTF();
+  // Re-enable matching buttons
+  document.querySelectorAll('.check-matching-btn').forEach(b => b.disabled = false);
+}
+
+// ===== INIT =====
+renderMCQ();
+renderMatching('antidiabetic', 'match-anti-rows');
+renderMatching('opioid1', 'match-opioid1-rows');
+renderMatching('opioid2', 'match-opioid2-rows');
+renderTF();
+updateScore();
+</script>
+</body>
+</html>
